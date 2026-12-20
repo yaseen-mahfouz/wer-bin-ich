@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wer bin ich? – Berufe auf Deutsch</title>
+<meta name="claude:search" content="Ein Deutsch-Lernspiel für Niveau A1 über Berufe: Man sieht ein Bild und wählt den richtigen Beruf mit Artikel (der Taxifahrer, die Ärztin, der Kellner) und danach den richtigen Arbeitsort (im Krankenhaus, in der Schule, auf der Straße). Antippen, sofort grünes oder rotes Feedback mit kurzer Erklärung, Punkte sammeln, am Ende eine Lernliste.">
+<style>
+:root{--bg:#faf8f4;--card:#fff;--ink:#1d1b18;--mut:#6b665e;--acc:#d9480f;--ok:#2b8a3e;--okbg:#e6f4ea;--bad:#c92a2a;--badbg:#fdeaea;--line:#e4ded3;--chip:#fff1e0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16151a;--card:#222027;--ink:#f3efe8;--mut:#a9a39a;--acc:#ff8c4a;--ok:#69db7c;--okbg:#1e3324;--bad:#ff8787;--badbg:#3a2022;--line:#38353f;--chip:#3a2f26}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+.w{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 2px;text-align:center}
+.sub{text-align:center;color:var(--mut);font-size:14px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.top{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);margin-bottom:8px}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;background:var(--acc);width:0;transition:width .25s}
+.pic{font-size:64px;text-align:center;line-height:1.15;margin:8px 0 6px}
+.task{font-size:18px;font-weight:600;margin:0 0 12px;text-align:center}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:16px;min-height:48px;margin-bottom:8px;font-family:inherit;cursor:pointer}
+.opt .n{display:inline-block;width:22px;height:22px;border-radius:6px;background:var(--chip);color:var(--acc);font-weight:700;text-align:center;font-size:13px;line-height:22px;margin-right:10px}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.no{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+.msg{border-radius:12px;padding:10px 12px;margin:10px 0 12px;font-size:15px}
+.okm{background:var(--okbg);color:var(--ok)}.nom{background:var(--badbg);color:var(--bad)}
+.pre{font-weight:700;color:var(--acc)}
+.go{width:100%;border:0;border-radius:12px;background:var(--acc);color:#fff;font-size:17px;font-weight:700;padding:13px;min-height:48px;font-family:inherit;cursor:pointer}
+.big{text-align:center;font-size:20px;font-weight:700;margin:6px 0}
+.list{margin:8px 0 0;padding-left:18px;font-size:15px}
+.list li{margin:5px 0}
+.list b{color:var(--acc);font-weight:700}
+.hint{font-size:13px;color:var(--mut);margin:0 0 6px;text-align:center}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>Wer bin ich?</h1>
+<p class="sub">Berufe und Arbeitsorte – Niveau A1. Tippe die richtige Antwort an.</p>
+<div id="app"></div>
+</div>
+<script>
+var J=[
+{j:"der Taxifahrer",e:"🚕",w:"die Straße",wq:"Wo arbeitet er?",ws:"Er arbeitet auf der Straße.",wn:"<span class='pre'>auf</span> der Straße – nicht „in der Straße“.",ph:"auf der Straße",jn:"maskulin: <span class='pre'>der</span> Taxifahrer."},
+{j:"die Studentin",e:"👩‍🎓",w:"die Universität",wq:"Wo studiert sie?",ws:"Sie studiert an der Universität.",wn:"<span class='pre'>an</span> der Universität – sie studiert, sie arbeitet nicht.",ph:"an der Universität",jn:"feminin: <span class='pre'>die</span> Studentin."},
+{j:"die Ärztin",e:"👩‍⚕️",w:"das Krankenhaus",wq:"Wo arbeitet sie?",ws:"Sie arbeitet im Krankenhaus.",wn:"das Krankenhaus → <span class='pre'>im</span> Krankenhaus.",ph:"im Krankenhaus",jn:"feminin: <span class='pre'>die</span> Ärztin."},
+{j:"der Kellner",e:"🍽️",w:"das Restaurant",wq:"Wo arbeitet er?",ws:"Er arbeitet im Restaurant.",wn:"das Restaurant → <span class='pre'>im</span> Restaurant.",ph:"im Restaurant",jn:"maskulin: <span class='pre'>der</span> Kellner."},
+{j:"die Informatikerin",e:"👩‍💻",w:"das Büro",wq:"Wo arbeitet sie?",ws:"Sie arbeitet im Büro.",wn:"das Büro → <span class='pre'>im</span> Büro.",ph:"im Büro",jn:"feminin: <span class='pre'>die</span> Informatikerin."},
+{j:"die Ingenieurin",e:"👷‍♀️",w:"die Fabrik",wq:"Wo arbeitet sie?",ws:"Sie arbeitet in der Fabrik.",wn:"<span class='pre'>in</span> der Fabrik.",ph:"in der Fabrik",jn:"feminin: <span class='pre'>die</span> Ingenieurin."},
+{j:"die Lehrerin",e:"👩‍🏫",w:"die Schule",wq:"Wo arbeitet sie?",ws:"Sie arbeitet in der Schule.",wn:"<span class='pre'>in</span> der Schule.",ph:"in der Schule",jn:"feminin: <span class='pre'>die</span> Lehrerin."},
+{j:"die Verkäuferin",e:"🛍️",w:"das Geschäft",wq:"Wo arbeitet sie?",ws:"Sie arbeitet im Geschäft.",wn:"das Geschäft → <span class='pre'>im</span> Geschäft.",ph:"im Geschäft",jn:"feminin: <span class='pre'>die</span> Verkäuferin."},
+{j:"die Architektin",e:"📐",w:"das Büro",wq:"Wo arbeitet sie?",ws:"Sie arbeitet im Büro.",wn:"das Büro → <span class='pre'>im</span> Büro.",ph:"im Büro",jn:"feminin: <span class='pre'>die</span> Architektin."},
+{j:"die Friseurin",e:"💇‍♀️",w:"der Friseursalon",wq:"Wo arbeitet sie?",ws:"Sie arbeitet im Friseursalon.",wn:"der Friseursalon → <span class='pre'>im</span> Friseursalon.",ph:"im Friseursalon",jn:"feminin: <span class='pre'>die</span> Friseurin."}
+];
+var app=document.getElementById("app"),order=[],i=0,score=0,done=false,ended=false,opts=[],correct="",q=null;
+function sh(a){for(var j=a.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1)),t=a[j];a[j]=a[k];a[k]=t}return a}
+function pick(arr,n){var c=arr.slice(),out=[];while(out.length<n&&c.length){out.push(c.splice(Math.floor(Math.random()*c.length),1)[0])}return out}
+function build(){var qs=[];J.forEach(function(o,k){qs.push({k:k,t:"who"});qs.push({k:k,t:"where"})});return sh(qs)}
+function start(){order=build();i=0;score=0;ended=false;draw()}
+function head(){var pct=Math.round(i/order.length*100);return '<div class="top"><span>Frage '+(i+1)+' von '+order.length+'</span><span>Punkte: '+score+'</span></div><div class="bar"><i style="width:'+pct+'%"></i></div>'}
+function draw(){
+q=order[i];var o=J[q.k];done=false;
+if(q.t==="who"){correct=o.j;opts=sh([correct].concat(pick(J.filter(function(x){return x.j!==correct}).map(function(x){return x.j}),3)))}
+else{correct=o.w;var pool=J.map(function(x){return x.w}).filter(function(v,idx,arr){return v!==correct&&arr.indexOf(v)===idx});opts=sh([correct].concat(pick(pool,3)))}
+var task=q.t==="who"?"Wer bin ich?":o.wq,list="";
+opts.forEach(function(t,n){list+='<button class="opt" data-i="'+n+'"><span class="n">'+(n+1)+'</span>'+t+'</button>'});
+app.innerHTML='<div class="card">'+head()+'<div class="pic">'+o.e+'</div><p class="task">'+task+'</p>'+list+'<div id="fb"></div></div>';
+}
+function answer(n){
+if(done)return;done=true;
+var o=J[q.k],ok=opts[n]===correct,btns=app.querySelectorAll(".opt");
+for(var b=0;b<btns.length;b++){btns[b].disabled=true;if(opts[b]===correct)btns[b].classList.add("ok");else if(b===n)btns[b].classList.add("no")}
+var good=q.t==="who"?"Richtig! <b>"+correct+"</b> – "+o.jn:"Richtig! "+o.ws+" "+o.wn;
+var bad=q.t==="who"?"Nicht richtig. Das ist <b>"+correct+"</b>. "+o.jn:"Nicht richtig. "+o.ws+" "+o.wn;
+if(ok)score+=10;
+document.getElementById("fb").innerHTML='<div class="msg '+(ok?"okm":"nom")+'">'+(ok?good:bad)+'</div><button class="go" id="nx">'+(i===order.length-1?"Fertig!":"Weiter")+'</button>';
+document.getElementById("nx").addEventListener("click",next);
+}
+function next(){if(ended)return;if(i===order.length-1)end();else{i++;draw()}}
+function end(){
+ended=true;done=true;
+var t=score>=180?"Sehr gut! Du kennst die Berufe und die Arbeitsorte.":score>=140?"Gut gemacht! Fast alles richtig.":"Weiter üben – schau dir die Lernliste unten an.";
+var li="";J.forEach(function(o){li+='<li><b>'+o.j+'</b> – '+o.ph+'</li>'});
+app.innerHTML='<div class="card"><p class="big">Fertig!</p><p class="big">Punkte: '+score+' von '+(order.length*10)+'</p><p class="sub">'+t+'</p><button class="go" id="rs">Noch einmal spielen</button></div><div class="card"><p class="hint">Lernliste: Beruf und Arbeitsort</p><ul class="list">'+li+'</ul></div>';
+document.getElementById("rs").addEventListener("click",start);
+}
+app.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.i!==undefined&&!done)answer(+b.dataset.i)});
+document.addEventListener("keydown",function(e){
+if(ended)return;
+if(done){if(e.key==="Enter"||e.key===" "){e.preventDefault();next()}return}
+var n=parseInt(e.key,10);if(n>=1&&n<=4)answer(n-1);
+});
+start();
+</script>
+</body>
+</html>
