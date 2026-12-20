@@ -92,7 +92,11 @@ if(ended)return;
 if(done){if(e.key==="Enter"||e.key===" "){e.preventDefault();next()}return}
 var n=parseInt(e.key,10);if(n>=1&&n<=4)answer(n-1);
 });
-start();
+function intro(){
+app.innerHTML='<div class="card"><div class="pic">🚕 👩‍⚕️ 👩‍🏫</div><p class="big">Wer bin ich?</p><p class="sub">20 Fragen zu Berufen und Arbeitsorten. Tippe die richtige Antwort an – du bekommst sofort Feedback.</p><button class="go" id="st">Los geht’s!</button></div>';
+document.getElementById("st").addEventListener("click",start);
+}
+intro();
 </script>
 </body>
 </html>
