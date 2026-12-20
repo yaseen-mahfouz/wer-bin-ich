@@ -73,7 +73,7 @@ if(done)return;done=true;
 var o=J[q.k],ok=opts[n]===correct,btns=app.querySelectorAll(".opt");
 for(var b=0;b<btns.length;b++){btns[b].disabled=true;if(opts[b]===correct)btns[b].classList.add("ok");else if(b===n)btns[b].classList.add("no")}
 var good=q.t==="who"?"Richtig! <b>"+correct+"</b> – "+o.jn:"Richtig! "+o.ws+" "+o.wn;
-var bad=q.t==="who"?"Nicht richtig. Das ist <b>"+correct+"</b>. "+o.jn:"Nicht richtig. "+o.ws+" "+o.wn;
+var bad=q.t==="who"?"Nicht richtig. Das ist <b>"+correct+"</b>. Merke: "+o.jn:"Nicht richtig. "+o.ws+" Merke: "+o.wn;
 if(ok)score+=10;
 var hdr=app.querySelector(".top");
 if(hdr&&hdr.lastElementChild)hdr.lastElementChild.textContent="Punkte: "+score;
