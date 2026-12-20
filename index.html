@@ -75,6 +75,8 @@ for(var b=0;b<btns.length;b++){btns[b].disabled=true;if(opts[b]===correct)btns[b
 var good=q.t==="who"?"Richtig! <b>"+correct+"</b> – "+o.jn:"Richtig! "+o.ws+" "+o.wn;
 var bad=q.t==="who"?"Nicht richtig. Das ist <b>"+correct+"</b>. "+o.jn:"Nicht richtig. "+o.ws+" "+o.wn;
 if(ok)score+=10;
+var hdr=app.querySelector(".top");
+if(hdr&&hdr.lastElementChild)hdr.lastElementChild.textContent="Punkte: "+score;
 document.getElementById("fb").innerHTML='<div class="msg '+(ok?"okm":"nom")+'">'+(ok?good:bad)+'</div><button class="go" id="nx">'+(i===order.length-1?"Fertig!":"Weiter")+'</button>';
 document.getElementById("nx").addEventListener("click",next);
 }
